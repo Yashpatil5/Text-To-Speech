@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Text to Speech (Accurate Hindi & English)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 50px;
+      background: #f4f4f9;
+    }
+    h1 { color: #333; }
+    textarea {
+      width: 80%;
+      height: 100px;
+      margin: 15px 0;
+      padding: 10px;
+      font-size: 16px;
+    }
+    select, button {
+      padding: 10px 15px;
+      font-size: 16px;
+      margin: 10px;
+    }
+    button {
+      background: #4CAF50;
+      border: none;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background: #45a049; }
+  </style>
+</head>
+<body>
+  <h1>Text to Speech</h1>
+  <textarea id="text" placeholder="Type your text here..."></textarea><br>
+
+  <select id="language">
+    <option value="en">English</option>
+    <option value="hi">Hindi</option>
+  </select><br>
+
+  <button onclick="speak()">Speak</button>
+
+  <script>
+    let voices = [];
+
+    function loadVoices() {
+      voices = window.speechSynthesis.getVoices();
+    }
+
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    function speak() {
+      let text = document.getElementById("text").value;
+      let lang = document.getElementById("language").value;
+
+      if (text.trim() === "") {
+        alert("Please enter some text!");
+        return;
+      }
+
+      let utterance = new SpeechSynthesisUtterance(text);
+
+      // Find accurate voice
+      let selectedVoice = voices.find(v => v.lang.startsWith(lang));
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+      } else {
+        utterance.lang = lang === "hi" ? "hi-IN" : "en-US"; // fallback
+      }
+
+      utterance.rate = 1;
+      utterance.pitch = 1;
+
+      window.speechSynthesis.speak(utterance);
+    }
+  </script>
+</body>
+</html>
